@@ -20,4 +20,4 @@ Welcome to the Extra Randomized wiki!
 
 [ArtSwap by ITR13](https://github.com/ITR13/Demon-Bluff-Art-Swap-Mod)
 
-[Character Kill Counter]()
+[Character Kill Counter](https://drive.google.com/file/d/1Jks6ShaDm9MuchtsKja_enGVBpsN_wzZ/view?usp=sharing)
