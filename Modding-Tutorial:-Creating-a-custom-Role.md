@@ -205,5 +205,40 @@ public override void OnUpdate()
 
 ## Adding your custom role to the pool.
 
-This portion is not finished yet.
+The character pool for a certain game mode is determined through an AscensionsData object. The field AscensionsData.possibleScriptsData includes an array of CustomScriptData objects, which together hold the entire pool of characters that can be picked for that game mode.
+
+The following can be used to add roles to the pool in Endless Mode.
+
+**Main.cs**
+```
+public override void OnLateInitializeMelon()
+{
+    CharacterData myCustomVillagerData; // assume this is a complete CharacterData with Villager type
+    CharacterData myCustomOutcastData;
+    CharacterData myCustomMinionData;
+    CharacterData myCustomDemonData;
+    AscensionsData advancedAscension = ProjectContext.Instance.gameData.advancedAscension;
+    foreach (CustomScriptData scriptData in advancedAscension.possibleScriptsData)
+    {
+        ScriptInfo script = scriptData.scriptInfo;
+        script.startingTownsfolks.Add(myCustomVillagerData);
+        script.startingOutsiders.Add(myCustomOutcastData);
+        script.startingMinions.Add(myCustomMinionData);
+    }
+    // By the vanilla rule of one demon per village max
+    CustomScriptData newScriptData = GameObject.Instantiate(advancedAscension.possibleScriptsData[0]);
+    ScriptInfo newScript = newScriptData.scriptInfo;
+    newScript.startingDemons.Clear();
+    newScript.startingDemons.Add(myCustomDemonData);
+    int len = advancedAscension.possibleScriptsData.Length;
+    CustomScriptData[] newPSD = new CustomScriptData[len + 1];
+    for (int i = 0; i < len; i++)
+    {
+        newPSD[i] = advancedAscension.possibleScriptsData[i];
+    }
+    newPSD[len] = newScriptData;
+    advancedAscension.possibleScriptsData = newPSD;
+}
+```
+
 
