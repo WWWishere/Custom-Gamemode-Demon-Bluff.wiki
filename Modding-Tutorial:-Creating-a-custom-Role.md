@@ -2,7 +2,7 @@
 
 To create a Custom Role, you first need the basic structure of a Melonloader Mod.
 
-### Main.cs
+**Main.cs**
 ```
 using MelonLoader;
 using MyDBMod;
@@ -31,7 +31,7 @@ public class Main : MelonMod
 
 In your mod's workspace, create a file for you custom role. Your custom role class should inherit from the `Role` class.
 
-### MyCustomRole.cs
+**MyCustomRole.cs**
 ```
 using MelonLoader;
 
@@ -46,7 +46,7 @@ Since `Role` is an Il2Cpp class, you need to use `ClassInjector` in order to reg
 
 There are 3 main steps to this, first you need the `RegisterTypeInIl2Cpp` header on your class declaration. Then you need to add two constructors to your class. Finally, you'll need to run `ClassInjector.RegisterTypeInIl2Cpp` in your `Main` class.
 
-### MyCustomRole.cs
+**MyCustomRole.cs**
 ```
 using Il2CppInterop.Runtime.Injection;
 using Il2CppInterop.Runtime.InteropTypes;
@@ -68,7 +68,7 @@ public class MyCustomRole : Role
 }
 ```
 
-### Main.cs
+**Main.cs**
 ```
 using Il2CppInterop.Runtime.Injection;
 
@@ -94,6 +94,8 @@ v0.380b
 
 `void bcx(ETriggerPhase trigger, Character charRef)` - Triggers during various phases of the game when the Character is lying.
 
+`CharacterData bcz(Character charRef)` - The Role that the Character disguises as, `null` means no disguise.
+
 There are some classes that may be important to understand as well.
 
 `ActedInfo` - The information that a Character gives you. The constructor has two fields, `desc` which is the text, and `characters` which is a list of the characters the info is targeted towards.
@@ -102,10 +104,106 @@ There are some classes that may be important to understand as well.
 
 An Example Custom role using these functions:
 
-### MyCustomRole.cs
+**MyCustomRole.cs**
 ```
 public class MyCustomRole : Role
 {
-    
+    public override string Description
+    {
+        get
+        {
+            return "This is a cool role!";
+        }
+    }
+    public override ActedInfo bcq(Character charRef)
+    {
+        ActedInfo actedInfo = new ActedInfo("Hello Demon Bluff!", null);
+        return actedInfo;
+    }
+    public override ActedInfo bcr(Character charRef)
+    {
+        ActedInfo actedInfo = new ActedInfo("Goodbye Demon Bluff!", null);
+        return actedInfo;
+    }
+    public override void bcs(ETriggerPhase trigger, Character charRef)
+    {
+        if (trigger == ETriggerPhase.Day)
+        {
+            this.onActed.Invoke(this.bcq(charRef));
+        }
+    }
+    public override void bcx(ETriggerPhase trigger, Character charRef)
+    {
+        if (trigger == ETriggerPhase.Day)
+        {
+            this.onActed.Invoke(this.bcr(charRef));
+        }
+    }
+    public override CharacterData? bcz(Character charRef)
+    {
+        return null;
+    }
 }
 ```
+
+## Creating the CharacterData object
+
+MyCustomRole is a class, but there are no actual variables that use the class. We need a `CharacterData` object that can hold `MyCustomRole` which will be created during runtime. There are a huge amount of fields to fill in for this class. Creating a CharacterData object will automatically put it into the Unity Resources.
+
+**Main.cs**
+```
+public override void OnLateInitializeMelon()
+{
+    CharacterData myCharData = new CharacterData();
+    myCharData.role = new MyCustomRole();
+    myCharData.name = "Custom Character";
+    myCharData.description = "This is a custom character!";
+    myCharData.flavorText = "Has only every said two things, some suspect he can only say those two things.";
+    myCharData.hints = "";
+    myCharData.ifLies = "";
+    myCharData.notes = "";
+    myCharData.picking = false;
+    myCharData.startingAlignment = EAlignment.Good;
+    myCharData.type = ECharacterType.Villager;
+    myCharData.abilityUsage = EAbilityUsage.Once;
+    myCharData.bluffable = true;
+    myCharData.characterId = "MyCustomRole_ID";
+    myCharData.artBgColor = new Color(0.111f, 0.0833f, 0.1415f);
+    myCharData.cardBgColor = new Color(0.26f, 0.1519f, 0.3396f);
+    myCharData.cardBorderColor = new Color(0.7133f, 0.339f, 0.8679f);
+    myCharData.color = new Color(1f, 0.935f, 0.7302f);
+}
+```
+
+The following fields are not defined here, but still important:
+
+`art_cute` - the art for the card.
+
+`backgroundArt` - the Sprite used in the background of the card.
+
+Now, the CharacterData can be found inside this list:
+
+**Main.cs**
+```
+public CharacterData[] allDatas = Array.Empty<CharacterData>();
+public override void OnUpdate()
+{
+    if (allDatas.Length == 0)
+    {
+        var loadedCharList = Resources.FindObjectsOfTypeAll(Il2CppType.Of<CharacterData>());
+        if (loadedCharList != null)
+        {
+            allDatas = new CharacterData[loadedCharList.Length];
+            for (int i = 0; i < loadedCharList.Length; i++)
+            {
+                allDatas[i] = loadedCharList[i]!.Cast<CharacterData>();
+            }
+        }
+    }
+} 
+```
+
+## Adding your custom role to the pool.
+
+This portion is not finished yet.
+
