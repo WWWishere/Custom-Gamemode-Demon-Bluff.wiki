@@ -221,9 +221,9 @@ public override void OnLateInitializeMelon()
     foreach (CustomScriptData scriptData in advancedAscension.possibleScriptsData)
     {
         ScriptInfo script = scriptData.scriptInfo;
-        script.startingTownsfolks.Add(myCustomVillagerData);
-        script.startingOutsiders.Add(myCustomOutcastData);
-        script.startingMinions.Add(myCustomMinionData);
+        addRole(script.startingTownsfolk, myCustomVillagerData);
+        addRole(script.startingOutsiders, myCustomOutcastData);
+        addRole(script.startingMinions, myCustomMinionData);
     }
     // By the vanilla rule of one demon per village max
     CustomScriptData newScriptData = GameObject.Instantiate(advancedAscension.possibleScriptsData[0]);
@@ -238,6 +238,15 @@ public override void OnLateInitializeMelon()
     }
     newPSD[len] = newScriptData;
     advancedAscension.possibleScriptsData = newPSD;
+}
+
+public void addRole(Il2CppSystem.Collections.Generic.List<CharacterData> list, CharacterData data)
+{
+    if (list.Contains(data))
+    {
+        return;
+    }
+    list.Add(data);
 }
 ```
 
