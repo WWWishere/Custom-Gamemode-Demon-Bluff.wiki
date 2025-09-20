@@ -228,7 +228,7 @@ public override void OnLateInitializeMelon()
     // By the vanilla rule of one demon per village max
     CustomScriptData newScriptData = GameObject.Instantiate(advancedAscension.possibleScriptsData[0]);
     ScriptInfo newScript = newScriptData.scriptInfo;
-    newScript.startingDemons.Clear();
+    newScript.startingDemons = new Il2CppSystem.Collections.Generic.List<CharacterData>();
     newScript.startingDemons.Add(myCustomDemonData);
     int len = advancedAscension.possibleScriptsData.Length;
     CustomScriptData[] newPSD = new CustomScriptData[len + 1];
