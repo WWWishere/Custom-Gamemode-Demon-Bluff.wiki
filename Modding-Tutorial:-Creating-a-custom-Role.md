@@ -86,15 +86,15 @@ v0.380b
 
 `abstract string Description { get }` - Get a String containing a Description of the Role (This string value is not very important, and almost never shows up in game.)
 
-`abstract ActedInfo bcq(Character charRef)` - The info the character gives.
+`abstract ActedInfo GetInfo(Character charRef)` - The info the character gives.
 
-`abstract ActedInfo bcr(Character charRef)` - The info the character gives when lying.
+`abstract ActedInfo GetBluffInfo(Character charRef)` - The info the character gives when lying.
 
-`void bcs(ETriggerPhase trigger, Character charRef)` - Triggers during various phases of the game when the Character is not lying. Can use the field `trigger` to specify the phase that you want your function to run.
+`void Act(ETriggerPhase trigger, Character charRef)` - Triggers during various phases of the game when the Character is not lying. Can use the field `trigger` to specify the phase that you want your function to run.
 
-`void bcx(ETriggerPhase trigger, Character charRef)` - Triggers during various phases of the game when the Character is lying.
+`void BluffAct(ETriggerPhase trigger, Character charRef)` - Triggers during various phases of the game when the Character is lying.
 
-`CharacterData bcz(Character charRef)` - The Role that the Character disguises as, `null` means no disguise.
+`CharacterData GetBluffIfAble(Character charRef)` - The Role that the Character disguises as, `null` means no disguise.
 
 There are some classes that may be important to understand as well.
 
@@ -115,31 +115,31 @@ public class MyCustomRole : Role
             return "This is a cool role!";
         }
     }
-    public override ActedInfo bcq(Character charRef)
+    public override ActedInfo GetInfo(Character charRef)
     {
         ActedInfo actedInfo = new ActedInfo("Hello Demon Bluff!", null);
         return actedInfo;
     }
-    public override ActedInfo bcr(Character charRef)
+    public override ActedInfo GetBluffInfo(Character charRef)
     {
         ActedInfo actedInfo = new ActedInfo("Goodbye Demon Bluff!", null);
         return actedInfo;
     }
-    public override void bcs(ETriggerPhase trigger, Character charRef)
+    public override void Act(ETriggerPhase trigger, Character charRef)
     {
         if (trigger == ETriggerPhase.Day)
         {
             this.onActed.Invoke(this.bcq(charRef));
         }
     }
-    public override void bcx(ETriggerPhase trigger, Character charRef)
+    public override void BluffAct(ETriggerPhase trigger, Character charRef)
     {
         if (trigger == ETriggerPhase.Day)
         {
             this.onActed.Invoke(this.bcr(charRef));
         }
     }
-    public override CharacterData? bcz(Character charRef)
+    public override CharacterData? GetBluffIfAble(Character charRef)
     {
         return null;
     }
@@ -221,23 +221,11 @@ public override void OnLateInitializeMelon()
     foreach (CustomScriptData scriptData in advancedAscension.possibleScriptsData)
     {
         ScriptInfo script = scriptData.scriptInfo;
-        addRole(script.startingTownsfolk, myCustomVillagerData);
+        addRole(script.startingTownsfolks, myCustomVillagerData);
         addRole(script.startingOutsiders, myCustomOutcastData);
         addRole(script.startingMinions, myCustomMinionData);
     }
-    // By the vanilla rule of one demon per village max
-    CustomScriptData newScriptData = GameObject.Instantiate(advancedAscension.possibleScriptsData[0]);
-    ScriptInfo newScript = newScriptData.scriptInfo;
-    newScript.startingDemons = new Il2CppSystem.Collections.Generic.List<CharacterData>();
-    newScript.startingDemons.Add(myCustomDemonData);
-    int len = advancedAscension.possibleScriptsData.Length;
-    CustomScriptData[] newPSD = new CustomScriptData[len + 1];
-    for (int i = 0; i < len; i++)
-    {
-        newPSD[i] = advancedAscension.possibleScriptsData[i];
-    }
-    newPSD[len] = newScriptData;
-    advancedAscension.possibleScriptsData = newPSD;
+    addDemonRole(advancedAscension, myCustomDemonData, "Baa_Difficult", "myCustomDemon_Difficult");
 }
 
 public void addRole(Il2CppSystem.Collections.Generic.List<CharacterData> list, CharacterData data)
@@ -247,6 +235,37 @@ public void addRole(Il2CppSystem.Collections.Generic.List<CharacterData> list, C
         return;
     }
     list.Add(data);
+}
+
+// By the vanilla rule of one demon per village.
+public void addDemonRole(AscensionsData ascensionsData, CharacterData data, string scriptName, string newScriptName)
+{
+    foreach (CustomScriptData scriptData in ascensionsData.possibleScriptsData)
+    {
+        if (scriptData.name == scriptName)
+        {
+            CustomScriptData newScriptData = GameObject.Instantiate(scriptData);
+            newScriptData.name = newScriptName;
+            ScriptInfo newScript = new ScriptInfo();
+            ScriptInfo script = scriptData.scriptInfo;
+            newScriptData.scriptInfo = newScript;
+            newScript.startingTownsfolks = script.startingTownsfolks;
+            newScript.startingOutsiders = script.startingOutsiders;
+            newScript.startingMinions = script.startingMinions;
+            newScript.characterCounts = script.characterCounts;
+            newScript.startingDemons = new Il2CppSystem.Collections.Generic.List<CharacterData>();
+            newScript.startingDemons.Add(data);
+            int len = ascensionsData.possibleScriptsData.Length;
+            CustomScriptData[] newPSD = new CustomScriptData[len + 1];
+            for (int i = 0; i < len; i++)
+            {
+                newPSD[i] = advancedAscension.possibleScriptsData[i];
+            }
+            newPSD[len] = newScriptData;
+            ascensionsData.possibleScriptsData = newPSD;
+            return;
+        }
+    }
 }
 ```
 
