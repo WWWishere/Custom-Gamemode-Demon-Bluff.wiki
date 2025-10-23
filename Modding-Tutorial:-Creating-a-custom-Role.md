@@ -238,9 +238,9 @@ public void addRole(Il2CppSystem.Collections.Generic.List<CharacterData> list, C
 }
 
 // By the vanilla rule of one demon per village.
-public void addDemonRole(AscensionsData ascensionsData, CharacterData data, string scriptName, string newScriptName)
+public void addDemonRole(AscensionsData ascensionsData, CharacterData data, string scriptName, string newScriptName, int weight = 1)
 {
-    foreach (CustomScriptData scriptData in ascensionsData.possibleScriptsData)
+    foreach (CustomScriptData scriptData in advancedAscension.possibleScriptsData)
     {
         if (scriptData.name == scriptName)
         {
@@ -255,14 +255,12 @@ public void addDemonRole(AscensionsData ascensionsData, CharacterData data, stri
             newScript.characterCounts = script.characterCounts;
             newScript.startingDemons = new Il2CppSystem.Collections.Generic.List<CharacterData>();
             newScript.startingDemons.Add(data);
-            int len = ascensionsData.possibleScriptsData.Length;
-            CustomScriptData[] newPSD = new CustomScriptData[len + 1];
-            for (int i = 0; i < len; i++)
+            var newPSD = ascensionsData.possibleScriptsData.Append(newScriptData);
+            for (int i = 0; i < weight - 1; i++)
             {
-                newPSD[i] = advancedAscension.possibleScriptsData[i];
+                newPSD = newPSD.Append(newScriptData);
             }
-            newPSD[len] = newScriptData;
-            ascensionsData.possibleScriptsData = newPSD;
+            ascensionsData.possibleScriptsData = newPSD.ToArray();
             return;
         }
     }
